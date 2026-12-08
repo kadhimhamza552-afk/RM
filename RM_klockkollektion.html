@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="RM – en exklusiv klockkollektion.">
+  <title>RM</title>
+  <style>
+    :root {
+      --bg:#08090b; --surface:#111318; --surface2:#181a20;
+      --gold:#c7a568; --gold-light:#e4ca91; --text:#f4f1eb;
+      --muted:#a6a5a1; --line:rgba(199,165,104,.25);
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      margin:0; background:var(--bg); color:var(--text);
+      font-family:Arial,Helvetica,sans-serif; line-height:1.6;
+    }
+    a { color:inherit; }
+    .topbar {
+      position:sticky; top:0; z-index:5; display:flex; align-items:center;
+      justify-content:space-between; gap:20px; padding:15px 6%;
+      background:rgba(8,9,11,.94); border-bottom:1px solid var(--line);
+      backdrop-filter:blur(12px);
+    }
+    .brand { color:var(--gold-light); font-size:1rem; letter-spacing:.16em; font-weight:700; text-decoration:none; }
+    nav { display:flex; gap:25px; align-items:center; }
+    nav a { color:#ddd; text-decoration:none; font-size:.9rem; }
+    nav a:hover { color:var(--gold-light); }
+    .cart-button,.gold-button,.outline-button {
+      border:1px solid var(--gold); border-radius:3px; padding:10px 16px;
+      cursor:pointer; font-weight:700; letter-spacing:.04em;
+    }
+    .cart-button,.gold-button { background:var(--gold); color:#101010; }
+    .cart-button:hover,.gold-button:hover { background:var(--gold-light); }
+    .outline-button { color:var(--gold-light); background:transparent; }
+    .outline-button:hover { background:rgba(199,165,104,.1); }
+    .hero {
+      min-height:570px; display:flex; align-items:center; justify-content:center;
+      text-align:center; padding:80px 20px;
+      background:
+        linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.48),rgba(0,0,0,.85)),
+        url("https://media.richardmille.com/wp-content/uploads/2018/01/23172622/richard-mille-rm-35-02-automatic-rafael-nadal-8934.jpg?dpr=1&width=2000") center 48%/cover no-repeat,
+        #17181b;
+      border-bottom:1px solid var(--line);
+    }
+    .hero-inner { max-width:800px; }
+    .kicker { color:var(--gold-light); text-transform:uppercase; letter-spacing:.32em; font-size:.75rem; }
+    h1 { margin:16px 0; font-size:clamp(2.6rem,7vw,5.5rem); line-height:1.02; letter-spacing:-.045em; }
+    .hero p { color:#d5d1c9; font-size:1.1rem; margin:0 auto 28px; }
+    .section { width:min(1160px,90%); margin:auto; padding:75px 0; }
+    .section-title { text-align:center; margin-bottom:38px; }
+    .section-title .kicker { letter-spacing:.22em; }
+    h2 { font-size:clamp(1.8rem,4vw,2.7rem); margin:8px 0; }
+    .section-title p { color:var(--muted); margin:0; }
+    .products { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+    .product {
+      background:linear-gradient(160deg,#191b20,#0e0f12);
+      border:1px solid var(--line); border-radius:5px; overflow:hidden;
+      transition:transform .25s,border-color .25s;
+    }
+    .product:hover { transform:translateY(-6px); border-color:var(--gold); }
+    .photo-wrap { height:310px; padding:18px; display:flex; align-items:center; justify-content:center; background:#f3f3f1; }
+    .photo-wrap img { width:100%; height:100%; object-fit:contain; }
+    .product-info { padding:23px; }
+    .model-tag { color:var(--gold); font-size:.72rem; text-transform:uppercase; letter-spacing:.16em; }
+    h3 { margin:7px 0 10px; font-size:1.3rem; }
+    .product-info p { color:var(--muted); min-height:70px; margin:0 0 17px; font-size:.94rem; }
+    .price { color:var(--gold-light); font-weight:700; margin-bottom:18px; }
+    .product-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .product-actions button { width:100%; font-size:.78rem; padding:11px 8px; }
+    .about {
+      max-width:850px; margin:0 auto; padding:34px; text-align:center;
+      background:var(--surface); border:1px solid var(--line);
+    }
+    .about p { color:var(--muted); }
+    footer { border-top:1px solid var(--line); text-align:center; padding:35px 20px; color:var(--muted); font-size:.86rem; }
+    footer a { color:var(--gold-light); }
+    .disclaimer { max-width:850px; margin:20px auto 0; font-size:.75rem; color:#858585; }
+    .cart-panel {
+      display:none; position:fixed; z-index:20; top:0; right:0; height:100%;
+      width:min(420px,100%); background:#111318; border-left:1px solid var(--line);
+      box-shadow:-15px 0 50px #0009; padding:25px; overflow-y:auto;
+    }
+    .cart-panel.open { display:block; }
+    .cart-head { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:14px; }
+    .cart-head h2 { font-size:1.5rem; }
+    .close-cart { color:var(--gold-light); background:none; border:0; font-size:1.8rem; cursor:pointer; }
+    .cart-item { display:flex; justify-content:space-between; gap:15px; padding:17px 0; border-bottom:1px solid #333; }
+    .cart-item small { color:var(--muted); display:block; }
+    .remove { border:0; background:none; color:#d6a5a5; cursor:pointer; }
+    .empty { color:var(--muted); padding:25px 0; }
+    .cart-note { color:var(--muted); font-size:.82rem; margin:18px 0; }
+    .cart-panel .gold-button { width:100%; }
+    .overlay { display:none; position:fixed; inset:0; z-index:15; background:#0009; }
+    .overlay.show { display:block; }
+    @media(max-width:850px) {
+      .products { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      nav { gap:14px; }
+    }
+    @media(max-width:600px) {
+      .topbar { flex-wrap:wrap; padding:13px 5%; }
+      nav { order:3; width:100%; justify-content:center; }
+      .brand { font-size:.85rem; }
+      .hero { min-height:450px; }
+      .products { grid-template-columns:1fr; }
+      .photo-wrap { height:290px; }
+      .section { padding:55px 0; }
+      .about { padding:25px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a class="brand" href="#home">RM</a>
+    <nav aria-label="Huvudmeny">
+      <a href="#home">Hem</a>
+      <a href="#collection">Kollektion</a>
+      <a href="#about">Om sidan</a>
+      <a href="#contact">Kontakt</a>
+    </nav>
+    <button class="cart-button" id="openCart">Kundvagn (<span id="cartCount">0</span>)</button>
+  </div>
+
+  <header class="hero" id="home">
+    <div class="hero-inner">
+      <div class="kicker">Precision · Innovation · Design</div>
+      <h1>RM</h1>
+      <p>En presentation av några ikoniska modeller från Richard Mille.</p>
+      <a class="gold-button" href="#collection" style="display:inline-block;text-decoration:none">UPPTÄCK KOLLEKTIONEN</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="section" id="collection">
+      <div class="section-title">
+        <div class="kicker">Utvalda modeller</div>
+        <h2>Kollektionen</h2>
+        <p>Utforska detaljerna hos tre välkända modeller.</p>
+      </div>
+
+      <div class="products">
+        <article class="product">
+          <div class="photo-wrap">
+            <img src="https://www.aviandco.com/pub/media/catalog/product/r/i/richard-mille-rm11-03-003_1.jpg"
+                 alt="Fotografi av Richard Mille RM 11-03" loading="lazy">
+          </div>
+          <div class="product-info">
+            <div class="model-tag">Flyback Chronograph</div>
+            <h3>Richard Mille RM 11-03</h3>
+            <p>En sportig kronograf med skeletturtavla, avancerade funktioner och den karakteristiska tonneau-formen.</p>
+            <div class="price">Pris på förfrågan</div>
+            <div class="product-actions">
+              <button class="gold-button add-to-cart" data-model="Richard Mille RM 11-03">Lägg i kundvagn</button>
+              <a class="outline-button" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.richardmille.com/historical-models/rm-11-03-automatic-flyback-chronograph">Modellinfo</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="product">
+          <div class="photo-wrap">
+            <img src="https://media.richardmille.com/wp-content/uploads/2018/01/23172622/richard-mille-rm-35-02-automatic-rafael-nadal-8934.jpg?dpr=1&width=2000"
+                 alt="Officiellt fotografi av Richard Mille RM 35-02" loading="lazy">
+          </div>
+          <div class="product-info">
+            <div class="model-tag">Automatic Rafael Nadal</div>
+            <h3>Richard Mille RM 35-02</h3>
+            <p>En automatisk Nadal-modell med synligt urverk och material som Carbon TPT®.</p>
+            <div class="price">Pris på förfrågan</div>
+            <div class="product-actions">
+              <button class="gold-button add-to-cart" data-model="Richard Mille RM 35-02">Lägg i kundvagn</button>
+              <a class="outline-button" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.richardmille.com/historical-models/rm-35-02-automatic-rafael-nadal">Modellinfo</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="product">
+          <div class="photo-wrap">
+            <img src="https://wristaficionado.com/cdn/shop/files/richard-mille-rm-67-02-italy-carbon-tpt-2025-richard-mille-1229070169.jpg?v=1774392729&width=2160"
+                 alt="Fotografi av Richard Mille RM 67-02 Italy" loading="lazy">
+          </div>
+          <div class="product-info">
+            <div class="model-tag">Automatic Extra Flat</div>
+            <h3>Richard Mille RM 67-02</h3>
+            <p>En ultralätt sportmodell med automatisk uppdragning och ett uttrycksfullt formspråk.</p>
+            <div class="price">Pris på förfrågan</div>
+            <div class="product-actions">
+              <button class="gold-button add-to-cart" data-model="Richard Mille RM 67-02">Lägg i kundvagn</button>
+              <a class="outline-button" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.richardmille.com/collections/rm-67-02-automatic-extra-flat">Modellinfo</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="about" style="padding-top:10px">
+      <div class="about">
+        <div class="kicker">Om hemsidan</div>
+        <h2>Teknik möter design</h2>
+        <p>RM är en fristående presentationssida för klockintresserade.
+           Lägg modeller i kundvagnen för att samla dina intressen och skicka en prisförfrågan via e-post.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <div>Kontakt: <a id="emailLink" href="mailto:hamza@example.com">hamza@example.com</a></div>
+    <div style="margin-top:8px">© <span id="year"></span> RM</div>
+    <p class="disclaimer">Fristående presentationssida. Inte officiellt ansluten till eller godkänd av Richard Mille. Produktbilder tillhör respektive rättighetsinnehavare och visas här via externa bildlänkar. Modellernas tillgänglighet och priser behöver bekräftas separat.</p>
+  </footer>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="cart-panel" id="cartPanel" aria-label="Kundvagn">
+    <div class="cart-head">
+      <h2>Din kundvagn</h2>
+      <button class="close-cart" id="closeCart" aria-label="Stäng kundvagn">&times;</button>
+    </div>
+    <div id="cartItems"><p class="empty">Din kundvagn är tom.</p></div>
+    <p class="cart-note">Detta är en förfrågningslista, inte en betalning. Inget köp genomförs på hemsidan.</p>
+    <button class="gold-button" id="requestButton">Skicka prisförfrågan</button>
+  </aside>
+
+  <script>
+    // Ändra e-postadressen här till din egen innan du publicerar sidan.
+    const CONTACT_EMAIL = "hamza@example.com";
+    document.getElementById("emailLink").href = "mailto:" + CONTACT_EMAIL;
+    document.getElementById("emailLink").textContent = CONTACT_EMAIL;
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    let cart = [];
+    const panel = document.getElementById("cartPanel");
+    const overlay = document.getElementById("overlay");
+
+    function showCart() {
+      panel.classList.add("open");
+      overlay.classList.add("show");
+      renderCart();
+    }
+    function hideCart() {
+      panel.classList.remove("open");
+      overlay.classList.remove("show");
+    }
+    function renderCart() {
+      document.getElementById("cartCount").textContent = cart.length;
+      const container = document.getElementById("cartItems");
+      if (!cart.length) {
+        container.innerHTML = '<p class="empty">Din kundvagn är tom.</p>';
+        return;
+      }
+      container.innerHTML = "";
+      cart.forEach((model, index) => {
+        const row = document.createElement("div");
+        row.className = "cart-item";
+        const title = document.createElement("div");
+        title.textContent = model;
+        const sub = document.createElement("small");
+        sub.textContent = "Pris på förfrågan";
+        title.appendChild(sub);
+        const remove = document.createElement("button");
+        remove.className = "remove";
+        remove.textContent = "Ta bort";
+        remove.addEventListener("click", () => {
+          cart.splice(index, 1);
+          renderCart();
+        });
+        row.append(title, remove);
+        container.appendChild(row);
+      });
+    }
+
+    document.getElementById("openCart").addEventListener("click", showCart);
+    document.getElementById("closeCart").addEventListener("click", hideCart);
+    overlay.addEventListener("click", hideCart);
+
+    document.querySelectorAll(".add-to-cart").forEach(button => {
+      button.addEventListener("click", () => {
+        cart.push(button.dataset.model);
+        renderCart();
+        showCart();
+      });
+    });
+
+    document.getElementById("requestButton").addEventListener("click", () => {
+      if (!cart.length) {
+        alert("Lägg till minst en modell i kundvagnen först.");
+        return;
+      }
+      const subject = encodeURIComponent("Prisförfrågan – RM");
+      const body = encodeURIComponent(
+        "Hej!\n\nJag är intresserad av följande modeller:\n- " +
+        cart.join("\n- ") +
+        "\n\nSkicka gärna mer information.\n\nHälsningar"
+      );
+      window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+    });
+  </script>
+</body>
+</html>
